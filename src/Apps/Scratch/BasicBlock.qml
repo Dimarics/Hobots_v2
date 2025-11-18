@@ -52,8 +52,9 @@ AbstractBlock {
         property bool pressed: false
         enabled: false //------------------------
         grabPermissions: PointerHandler.TakeOverForbidden
+        //Component.onCompleted: console.log(acceptedButtons === Qt.LeftButton)
         onGrabChanged: function(transition, point) {
-            //console.log(transition)
+            console.log("transition:", transition)
             switch (transition) {
             case PointerDevice.GrabPassive:
                 pressed = true

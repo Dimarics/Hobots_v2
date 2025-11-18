@@ -4,9 +4,11 @@ import QtQuick.Controls.Basic as C
 
 Q.Item {
     id: root
+    enum WheelDir { Vertical, Horizontal }
     default property alias content: contentItem.data
-    property real contentX
-    property real contentY
+    property int wheelDir: ScrollArea.Vertical
+    property real contentX: 0
+    property real contentY: 0
     property alias contentWidth: contentItem.width
     property alias contentHeight: contentItem.height
     property Q.color sliderColor: "gray"
@@ -39,9 +41,16 @@ Q.Item {
         if (contentY > contentHeight - root.height) contentY = contentHeight - root.height
         else if (contentY < 0) contentY = 0
     }
-    onContentXChanged: horizontalScrollBar.position = contentX / (contentWidth - width) * (1 - horizontalScrollBar.size)
-    onContentYChanged: verticalScrollBar.position = contentY / (contentHeight - height) * (1 - verticalScrollBar.size)
+    /*onContentXChanged: {
+        if (!mouseArea.pressed) return
+        horizontalScrollBar.position = contentX / (contentWidth - width) * (1 - horizontalScrollBar.size)
+    }
+    onContentYChanged: {
+        if (!mouseArea.pressed) return
+        verticalScrollBar.position = contentY / (contentHeight - height) * (1 - verticalScrollBar.size)
+    }*/
     Q.MouseArea {
+        id: mouseArea
         property point mousePress
         width: root.width; height: root.height
         acceptedButtons: Qt.LeftButton
@@ -57,10 +66,20 @@ Q.Item {
                 else if (newX < 0) newX = 0
                 if (newY > contentHeight - root.height) newY = contentHeight - root.height
                 else if (newY < 0) newY = 0
-                contentX = newX
-                contentY = newY
+                contentX = newX; contentY = newY
+                //
+                horizontalScrollBar.position = contentX / (contentWidth - width) * (1 - horizontalScrollBar.size)
+                verticalScrollBar.position = contentY / (contentHeight - height) * (1 - verticalScrollBar.size)
             }
         }
+        onWheel: wheel => {
+                     var delta = wheel.angleDelta.y / 120 * 20
+                     if (wheelDir === ScrollArea.Vertical) {
+                         root.contentY -= delta
+                     } else {
+                         root.contentX -= delta
+                     }
+                 }
     }
     Q.Item {
         id: contentItem
@@ -84,11 +103,15 @@ Q.Item {
 
         x: root.width - width
         height: root.height
+        //position: 0
 
         orientation: Qt.Vertical
         bottomPadding: horizontalScrollBar.visible ? horizontalScrollBar.height : 2
         size: root.height / contentHeight
-        onPositionChanged: contentY = (contentHeight - root.height) * position / (1 - size)
+        onPositionChanged: {
+            if (!pressed) return
+            contentY = (contentHeight - root.height) * position / (1 - size)
+        }
     }
     ScrollBar {
         id: horizontalScrollBar
@@ -96,10 +119,14 @@ Q.Item {
 
         y: root.height - height
         width: root.width
+        //position: 0
 
         orientation: Qt.Horizontal
         rightPadding: verticalScrollBar.visible ? verticalScrollBar.width : 2
         size: root.width / contentWidth
-        onPositionChanged: contentX = (contentWidth - root.width) * position / (1 - size)
+        onPositionChanged: {
+            if (!pressed) return
+            contentX = (contentWidth - root.width) * position / (1 - size)
+        }
     }
 }

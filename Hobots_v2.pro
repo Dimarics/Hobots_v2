@@ -2,7 +2,10 @@
 include(src/src.pri)
 
 QT += quick \
-    serialport serialbus
+
+!wasm {
+    QT += serialport serialbus
+}
 
 CONFIG += c++17
 

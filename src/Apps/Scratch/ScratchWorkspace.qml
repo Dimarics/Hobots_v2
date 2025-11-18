@@ -498,4 +498,39 @@ Item {
             return false
         }
     }
+    function saveData(): string {
+        var json = {
+            "app": "Scratch",
+            "device": App.deviceName,
+            "contentX": flickable.contentX,
+            "contentY": flickable.contentY,
+            "stacks": []
+        }
+        function getBlockJSON(block) {
+            let blockJSON = { "name": block.objectName }
+            if (block.getData && block.getData()) blockJSON.data = block.getData()
+            blockJSON.plugs = []
+            for (let i = 0; i < block.sockets.length; ++i) {
+                if (block.sockets[i].next) {
+                    let plug = getBlockJSON(block.sockets[i].next)
+                    plug.index = i
+                    blockJSON.plugs.push(plug)
+                }
+            }
+            return blockJSON
+        }
+        for (let block of canvas.children) {
+            let blockJSON = getBlockJSON(block)
+            blockJSON.x = block.x; blockJSON.y = block.y
+            json.stacks.push(blockJSON)
+        }
+        if (variables.count) {
+            json.variables = []
+            for (let i = 0; i < variables.count; ++i) {
+                let variable = variables.get(i)
+                json.variables.push({"name": variable.name, "value": variable.value})
+            }
+        }
+        return JSON.stringify(json, null, 4)
+    }
 }

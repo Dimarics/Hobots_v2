@@ -5,6 +5,7 @@ import Components
 import Apps.Scratch
 import Apps.Scratch.Blocks
 import Apps.Script
+import Apps.Mode3D
 
 Item {
     id: root
@@ -39,6 +40,12 @@ Item {
         Script {}
     }
     Component {
+        id: mode_3d
+        Mode3D {
+            H2_3D_Model {}
+        }
+    }
+    Component {
         id: appsMenu
         RowLayout {
             spacing: 1
@@ -58,6 +65,13 @@ Item {
                 icon.source: "qrc:/images/script.svg"
                 icon.width: 160; icon.height: 160
                 onClicked: setPage(script)
+            }
+            ModeButton {
+                //visible: false
+                text: "3Д"
+                icon.source: "qrc:/images/mode_3d.svg"
+                icon.width: 140; icon.height: 140
+                onClicked: setPage(mode_3d)
             }
         }
     }

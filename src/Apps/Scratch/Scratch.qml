@@ -16,12 +16,15 @@ C.AppWidget {
     property BasicBlock currentBlock: null
     property list<BasicBlock> topLevelBlocks
     property list<BasicBlock> blocksWithContent
+    objectName: "Scratch"
     defaultFilePath: `${App.tempLocation}${App.deviceName}_Scratch.json`
-    openNameFilters: ["Файлы JSON (*.json)"]
+    openNameFilters: [FilePicker.JSON]
+    //openNameFilters: ["Файлы JSON (*.json)"]
     //onOpen: path => { if (workspace.open(path)) currentFilePath = path }
     //onSave: path => { currentFilePath = path; workspace.save(path)}
     function open(data: string): bool { return workspace.open(data) }
     function save(path: string) { workspace.save(path) }
+    function saveData(): string { return workspace.saveData() }
     toolBar: C.ToolBar {
         processRun: debugMode
         onClear: { workspace.clear(); stop() }
@@ -70,7 +73,7 @@ C.AppWidget {
                 }
                 code = setupCode() + "void setup() {\n" + formatCode(code) + "}\nvoid loop() {}"
                 console.log(code)
-                firmwareLoader.loadFirmware(code, portBox.currentText, fqbn, boardOptions)
+                //firmwareLoader.loadFirmware(code, portBox.currentText, fqbn, boardOptions)
             }
         }
         Item { Layout.fillWidth: true }

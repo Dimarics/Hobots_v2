@@ -1,0 +1,19 @@
+<RCC>
+    <qresource prefix="/hobot_2">
+        <file>meshes/base.mesh</file>
+        <file>meshes/crank.mesh</file>
+        <file>meshes/crank_finger_left.mesh</file>
+        <file>meshes/crank_finger_right.mesh</file>
+        <file>meshes/finger_left.mesh</file>
+        <file>meshes/finger_right.mesh</file>
+        <file>meshes/grub.mesh</file>
+        <file>meshes/joint_1.mesh</file>
+        <file>meshes/joint_2.mesh</file>
+        <file>meshes/rocker_arm.mesh</file>
+        <file>meshes/rod.mesh</file>
+        <file>meshes/rod_finger_left.mesh</file>
+        <file>meshes/rod_finger_right.mesh</file>
+        <file>meshes/wheel_left.mesh</file>
+        <file>meshes/wheel_right.mesh</file>
+    </qresource>
+</RCC>

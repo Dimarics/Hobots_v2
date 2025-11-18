@@ -7,14 +7,12 @@ AppBackend::AppBackend() : m_availableDevices {
                                "Хобот L2",
                                "Хобот L3"
                                },
-    m_model(new QLibrary(this)),
-    m_device(nullptr)
+    m_device(nullptr),
+    m_model(new QLibrary(this))
 {
 #ifndef WASM_PLATFORM
     startTimer(200);
 #endif
-    //QLibrary lib("Hobot_1_M1");
-    //lib.load();
 }
 
 void AppBackend::setAvailableDevices(const QStringList &availableDevices) {
@@ -104,16 +102,17 @@ void AppBackend::timerEvent(QTimerEvent*) {
     }
 }
 
-bool AppBackend::loadModel(const QString &path) const
+bool AppBackend::loadModel(const QString &lib_name) const
 {
+    const QString lib_path = "models/" + lib_name;
     if (m_model->isLoaded()) {
-        if (path == m_model->fileName()) {
+        if (lib_path == m_model->fileName()) {
             return true;
         } else {
             m_model->unload();
         }
     }
-    m_model->setFileName(path);
+    m_model->setFileName(lib_path);
     if (!m_model->load()) {
         qWarning() << m_model->errorString();
         return false;

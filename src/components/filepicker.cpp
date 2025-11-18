@@ -1,7 +1,10 @@
 #include "filepicker.h"
-#include <QFile>
+#include <QNetworkAccessManager>
+#include <QHostAddress>
 
-#ifndef WASM_PLATFORM
+#ifndef __EMSCRIPTEN__
+
+#include <QFile>
 
 FilePicker::FilePicker(QObject *parent) : QObject(parent) {}
 
@@ -21,7 +24,6 @@ void FilePicker::classBegin()
     connect(m_fileDialog, SIGNAL(currentFolderChanged()), this, SIGNAL(currentFolderChanged()));
     connect(m_fileDialog, SIGNAL(defaultSuffixChanged()), this, SIGNAL(defaultSuffixChanged()));
     connect(m_fileDialog, SIGNAL(selectedFileChanged()), this, SIGNAL(selectedFileChanged()));
-    connect(m_fileDialog, SIGNAL(nameFiltersChanged()), this, SIGNAL(nameFiltersChanged()));
 
     connect(m_fileDialog, SIGNAL(accepted()), this, SLOT(fileHandler()));
     connect(m_fileDialog, SIGNAL(rejected()), this, SIGNAL(closed()));
@@ -43,6 +45,37 @@ void FilePicker::classBegin()
 }
 
 void FilePicker::componentComplete() {}
+
+void FilePicker::open() {
+    QQmlProperty::write(m_fileDialog, "fileMode", OpenFile);
+    QMetaObject::invokeMethod(m_fileDialog, "open");
+}
+
+void FilePicker::save(const QByteArray &data) {
+    m_buffer = data;
+    fileHandler();
+}
+
+void FilePicker::saveAs(const QByteArray &data) {
+    m_buffer = data;
+    QQmlProperty::write(m_fileDialog, "fileMode", SaveFile);
+    QMetaObject::invokeMethod(m_fileDialog, "open");
+}
+
+void FilePicker::setNameFilters(const QList<int> &nameFilters) {
+    if (nameFilters == m_nameFilters) return;
+    QStringList types;
+    for (const int &acceptableFile : nameFilters) {
+        switch (acceptableFile) {
+        case All: types << "Все файлы (*.*)"; break;
+        case Text: types << "Текстовые файлы (*.txt)"; break;
+        case JSON: types << "Файлы JSON (*.json)"; break;
+        default: continue;
+        }
+    }
+    QQmlProperty::write(m_fileDialog, "nameFilters", types);
+    emit nameFiltersChanged();
+}
 
 void FilePicker::fileHandler()
 {
@@ -73,7 +106,9 @@ void FilePicker::fileHandler()
             qDebug() << "недостаточно прав для открытия файла";
             return;
         }
+        file.write(m_buffer);
         file.close();
+        m_buffer.clear();
         emit closed();
     }
         break;
@@ -84,10 +119,86 @@ void FilePicker::fileHandler()
 
 #else
 
-FilePicker::FilePicker(QObject *parent) : QObject(parent) {}
+#include <emscripten.h>
+#include <emscripten/bind.h>
 
-void FilePicker::setFileMode(int fileMode)
+FilePicker::FilePicker(QObject *parent) : QObject(parent) {
+    connect(this, &FilePicker::fileReaded, this, [](const QString &data) {
+        QNetworkAccessManager networkManager;
+        networkManager.connectToHost(QHostAddress(QHostAddress::Any).toString(), 80);
+        QNetworkRequest request(QUrl("device"));
+        networkManager.post(request, data.toUtf8());
+    });
+}
+
+void FilePicker::open() {
+    /*EM_ASM({
+               const input = document.createElement('input');
+               input.type = 'file';
+               input.multiple = false;
+               input.onchange = function(e) {
+                   if (e.target.files.length > 0) {
+                       const reader = new FileReader();
+                       reader.onload = function(e) {
+                           new Module.FilePicker().getData($0, e.target.result);
+                       };
+                       reader.readAsArrayBuffer(e.target.files[0]);
+                   };
+               };
+               input.click();
+           }, reinterpret_cast<uintptr_t>(this));*/
+    EM_ASM({
+               const tempButton = document.createElement('button');
+               tempButton.onclick = async() => {
+                   const fileHandle = await window.showOpenFilePicker({
+                       multiple: false,
+                       excludeAcceptAllOption: $0,
+                       types: JSON.parse(UTF8ToString($1))
+                   });
+                   const file = await fileHandle[0].getFile();
+                   await Module.readFile($2, await file.arrayBuffer());
+               };
+               tempButton.click();
+           }, !m_nameFilters.contains(All), m_types.data(), this);
+}
+
+void FilePicker::save(const QByteArray &data)
 {
+    if (data.isEmpty()) return;
+    m_buffer = data;
+    EM_ASM({
+               const blob = new Blob([UTF8ToString($0)]);
+               const url = URL.createObjectURL(blob);
+               const a = document.createElement('a');
+               a.href = url;
+               a.download = UTF8ToString($1);
+               a.click();
+               URL.revokeObjectURL(url);
+           }, m_buffer.data(), m_selectedFile.data());
+}
+
+void FilePicker::saveAs(const QByteArray &data)
+{
+    if (data.isEmpty()) return;
+    m_buffer = data;
+    EM_ASM({
+               const tempButton = document.createElement('button');
+               tempButton.onclick = async() => {
+                   const file = await window.showSaveFilePicker({
+                       multiple: false,
+                       excludeAcceptAllOption: $0,
+                       types: JSON.parse(UTF8ToString($1))
+                   });
+                   const writable = await file.createWritable();
+                   writable.write(UTF8ToString($2));
+                   writable.close();
+                   await Module.clearBuffer($3);
+               };
+               tempButton.click();
+           }, !m_nameFilters.contains(All), m_types.data(), m_buffer.data(), &m_buffer);
+}
+
+void FilePicker::setFileMode(int fileMode) {
     if (fileMode == m_fileMode) return;
     m_fileMode = fileMode;
     emit fileModeChanged();
@@ -117,10 +228,54 @@ void FilePicker::setDefaultSuffix(const QString &defaultSuffix) {
     emit defaultSuffixChanged();
 }
 
-void FilePicker::setNameFilters(const QStringList &nameFilters) {
+void FilePicker::setSelectedFile(const QString &selectedFile) {
+    if (selectedFile == m_selectedFile) return;
+    m_selectedFile = selectedFile;
+    emit selectedFileChanged();
+}
+
+void FilePicker::setNameFilters(const QList<int> &nameFilters)
+{
     if (nameFilters == m_nameFilters) return;
     m_nameFilters = nameFilters;
+    m_types.clear();
+    QJsonArray types;
+    for (const int &acceptableFile : nameFilters) {
+        QString description; QJsonObject accept;
+        switch (acceptableFile) {
+        case All:
+            break;
+        case Text:
+            description = "Текстовые файлы";
+            accept["text/plain"] = QJsonArray({".txt"});
+            break;
+        case JSON:
+            description = "Файлы JSON";
+            accept["text/json"] = QJsonArray({".json"});
+            break;
+        default:
+            continue;
+        }
+        QJsonObject type;
+        type["accept"] = accept;
+        type["description"] = description;
+        types << type;
+    }
+    m_types = QJsonDocument(types).toJson(QJsonDocument::Compact);
     emit nameFiltersChanged();
 }
 
-#endif
+EMSCRIPTEN_BINDINGS(filepicker) {
+    emscripten::function("readFile", &FilePicker::readFile);
+    emscripten::function("clearBuffer", &FilePicker::clearBuffer);
+}
+
+void FilePicker::readFile(uintptr_t ptr, const std::string &data) {
+    emit reinterpret_cast<FilePicker*>(ptr)->fileReaded(QString::fromStdString(data));
+}
+
+void FilePicker::clearBuffer(uintptr_t ptr) {
+    reinterpret_cast<QByteArray*>(ptr)->clear();
+}
+
+#endif //__EMSCRIPTEN__

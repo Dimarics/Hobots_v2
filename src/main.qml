@@ -10,6 +10,7 @@ C.CustomWindow {
     id: window
     width: 900
     height: 480
+    //visibility: Window.Windowed
     visibility: Qt.platform.os === "android" ? Window.FullScreen : Window.Maximized
     C.JsonSettings {
         id: settings
@@ -51,6 +52,7 @@ C.CustomWindow {
             }
             C.ComboBox {
                 id: protocolBox
+                //visible: model.length > 1
                 model: App.device ? App.device.availableProtocols : null
                 Layout.preferredWidth: 140
                 //onCurrentTextChanged: setDevice(currentText)
@@ -107,10 +109,12 @@ C.CustomWindow {
             C.Button {
                 id: diagramButton
                 icon.source: "qrc:/images/diagram.svg"
+                visible: false
             }
             C.Button {
                 id: settingsButton
                 icon.source: "qrc:/images/settings.svg"
+                visible: false
             }
             C.Button {
                 id: homeButton

@@ -44,7 +44,7 @@ public:
     Q_INVOKABLE QVariant readJSON(const QUrl &url) const;
 #ifndef WASM_PLATFORM
     inline QStringList availablePorts() const { return m_serialPorts; }
-    Q_INVOKABLE bool loadModel(const QString &path) const;
+    Q_INVOKABLE bool loadModel(const QString &lib_name) const;
 #endif
 
 private:

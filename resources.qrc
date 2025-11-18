@@ -7,7 +7,6 @@
         <file>images/plug_connected.svg</file>
         <file>images/plug_unconnected.svg</file>
         <file>images/down-arrow.svg</file>
-        <file>images/3d_mode.svg</file>
         <file>images/left-arrow.svg</file>
         <file>images/right-arrow.svg</file>
         <file>images/scratch_background.svg</file>
@@ -32,6 +31,9 @@
         <file>script/hobots.py</file>
         <file>images/download.svg</file>
         <file>fonts/arial.ttf</file>
+        <file>mac_icon.icns</file>
+        <file>fonts/NotoSans-Regular.ttf</file>
+        <file>images/mode_3d.svg</file>
     </qresource>
     <qresource prefix="/../QtExtras/qml"/>
 </RCC>

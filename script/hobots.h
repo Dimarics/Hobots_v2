@@ -30,39 +30,9 @@ void moveToXYZ(float x, float y, float z)
     std::cin.get();
 }
 
-void joint_1(float value)
+void setJoint(int index, float value)
 {
-    std::cout << "joint_1 " << value;
-    std::cin.get();
-}
-
-void joint_2(float value)
-{
-    std::cout << "joint_2 " << value;
-    std::cin.get();
-}
-
-void joint_3(float value)
-{
-    std::cout << "joint_3 " << value;
-    std::cin.get();
-}
-
-void joint_4(float value)
-{
-    std::cout << "joint_4 " << value;
-    std::cin.get();
-}
-
-void joint_5(float value)
-{
-    std::cout << "joint_5 " << value;
-    std::cin.get();
-}
-
-void joint_6(float value)
-{
-    std::cout << "joint_6 " << value;
+    std::cout << index << " " << value;
     std::cin.get();
 }
 

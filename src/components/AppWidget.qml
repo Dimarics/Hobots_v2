@@ -1,20 +1,19 @@
 import QtQuick
-import QtCore
+//import QtCore
 import Hobots
-import App
 
 Item {
     id: root
     property string defaultFilePath
     property string currentFilePath: defaultFilePath
-    property list<string> openNameFilters
-    property list<string> saveNameFilters: openNameFilters
+    property list<int> openNameFilters
+    property list<int> saveNameFilters: openNameFilters
     property Item toolBar: null
     //signal open(path: string);
     //signal save(path: string);
-    signal exit;
-    function open(data: string): bool { return false }
-    function save(path: string) { }
+    signal exit
+    //function open(data: string): bool { return false }
+    //function saveData(): string { return "" }
     onToolBarChanged: {
         toolBar.parent = root
         toolBar.width = Qt.binding(()=>root.width)
@@ -25,10 +24,10 @@ Item {
         id: openFileDialog
         FilePicker {
             title: "Открытие файла"
-            fileMode: FilePicker.OpenFile
             nameFilters: root.openNameFilters
+            selectedFile: root.currentFilePath
             onClosed: destroy()
-            onFileReaded: data => root.open(data)
+            onFileReaded: data => { if (root.open(data)) root.currentFilePath = selectedFile }
         }
     }
     Component {
@@ -36,9 +35,9 @@ Item {
         FilePicker {
             title: "Открытие файла"
             fileMode: FilePicker.SaveFile
-            nameFilters: root.openNameFilters
+            selectedFile: root.currentFilePath
+            nameFilters: root.saveNameFilters
             onClosed: destroy()
-            onFileReaded: data => root.save(selectedFile)
         }
     }
     Connections {
@@ -47,19 +46,23 @@ Item {
             var fileDialog = openFileDialog.createObject(this)
             fileDialog.open()
         }
-        function onSave() { root.save(root.currentFilePath) }
+        function onSave() {
+            var fileDialog = saveFileDialog.createObject(this)
+            fileDialog.save(saveData())
+        }
         function onSaveAs() {
             var fileDialog = saveFileDialog.createObject(this)
-            fileDialog.open()
+            fileDialog.saveAs(saveData())
         }
     }
-    /*Connections {
+
+    Connections {
         target: toolBar
         function onOpen() { openFileDialog.createObject(this) }
         function onSave() { root.save(root.currentFilePath) }
         function onSaveAs() { saveFileDialog.createObject(this) }
     }
-    Component {
+    /*Component {
         id: openFileDialog
         FileDialog {
             title: "Открытие файла"

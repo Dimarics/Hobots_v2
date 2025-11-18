@@ -7,9 +7,10 @@ Window {
     visible: true
     color: "transparent"
     default property alias data: content.data
+    property real contentScale: Qt.platform.os === "android" ? 0.7 : 1
     property Item content: content
-    WindowCustomizer { window: window }
     property font font
+    WindowCustomizer { window: window }
     //anchors.fill: parent
     Component.onCompleted: {
         //Qt.createQmlObject("import Hobots; WindowCustomizer { }", this).window = window
@@ -104,12 +105,17 @@ Window {
     Rectangle {
         id: content
         color: Style.lightWidgetColor
-        anchors {
+        y: Qt.platform.os === "windows" ? separator.y + separator.height : 0
+        width: parent.width / contentScale
+        height: (parent.height - y) / contentScale
+        scale: contentScale
+        transformOrigin: Item.TopLeft
+        /*anchors {
             top: Qt.platform.os === "windows" ? separator.bottom : parent.top;
             bottom: parent.bottom;
             left: parent.left;
             right: parent.right
-        }
+        }*/
     }
     Shortcut {
         sequence: "Esc"

@@ -233,7 +233,7 @@ void settings() {
             }
         }
     }
-    Component.onCompleted: setPage(scratch)
+    Component.onCompleted: Qt.callLater(() => setPage(scratch))
     function setPage(page) {
         if (currentPage) currentPage.destroy()
         currentPage = page.createObject(this, { 'anchors.fill': this })

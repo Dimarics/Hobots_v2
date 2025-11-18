@@ -17,7 +17,7 @@ Q.Item {
         id: button
         property real startAngle
         containmentMask: shape
-        hoverEnabled: true
+        hoverEnabled: Qt.platform.os !== "android"
         background: Shape {
             id: shape
             containsMode: Shape.FillContains
@@ -46,7 +46,7 @@ Q.Item {
     }
     Q.FontLoader {
         id: joystickFont
-        source: "qrc:/fonts/arial.ttf"
+        source: "qrc:/fonts/NotoSans-Regular.ttf"
     }
     component JoystickText: Text {
         scale: parent.pressed ? 0.9 : 1

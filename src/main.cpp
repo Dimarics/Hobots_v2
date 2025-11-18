@@ -1,11 +1,9 @@
-//#include "windowcustomizer.h"
 #include "appbackend.h"
-//#include "qqmlcomponent.h"
 #include <QtGui/QGuiApplication>
 #include <QtQuick/QQuickView>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
-#include <QProcess>
+//#include <QProcess>
 
 int main(int argc, char *argv[])
 {
@@ -14,8 +12,13 @@ int main(int argc, char *argv[])
     //qputenv("QT_SCALE_FACTOR", "1.5");
     QGuiApplication app(argc, argv);
 
-    //qmlRegisterType<WindowCustomizer>("WindowCustomizer", 1, 0, "WindowCustomizer");
-    //qmlRegisterSingletonType(QUrl("qrc:/src/Components/Style.qml"), "Style", 1, 0, "Style");
+    //app.setApplicationDisplayName("Hobots");
+    //app.setApplicationName("Hobots");
+    //app.setOrganizationName("MES Group");
+
+#ifdef Q_OS_MACOS
+    app.setWindowIcon(QIcon(":/mac_icon.icns"));
+#endif
     qmlRegisterSingletonType<AppBackend>("App", 1, 0, "App", AppBackend::qmlInstance);
     QQmlApplicationEngine engine;
     engine.addImportPath("qrc:/src");
@@ -26,11 +29,6 @@ int main(int argc, char *argv[])
     { if (!obj && url == objUrl) QCoreApplication::exit(-1); }, Qt::QueuedConnection);*/
     engine.load("qrc:/src/main.qml");
     //qDebug() << qgetenv("QT_SCALE_FACTOR");
-
-    /*QQmlComponent c(&engine);
-    c.setData("import Apps.Scratch.Blocks; Delay{}", QUrl());
-    qDebug() << "status:" << c.status();
-    qDebug() << "errors:" << c.errors();*/
 
     int exit_code = app.exec();
 

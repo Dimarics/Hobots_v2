@@ -10,8 +10,7 @@ MouseHandler::MouseHandler(QQuickItem *parent) : QQuickItem(parent) {
     });
 }
 
-MouseHandler::~MouseHandler()
-{
+MouseHandler::~MouseHandler() {
     if (window()) window()->removeEventFilter(this);
 }
 
@@ -32,6 +31,20 @@ bool MouseHandler::eventFilter(QObject *target, QEvent *event)
         if (acceptedMouseButtons() & mouseEvent->buttons())
             emit released(mapFromGlobal(mouseEvent->globalPosition()), mouseEvent->button());
         break;
+    /*case QEvent::TouchBegin: {
+        QTouchEvent *touchEvent = static_cast<QTouchEvent*>(event);
+        if (touchEvent->pointCount()) {
+            emit pressed(mapFromGlobal(touchEvent->point(0).globalPosition()), Qt::NoButton);
+        }
+    }
+        break;
+    case QEvent::TouchEnd: {
+        QTouchEvent *touchEvent = static_cast<QTouchEvent*>(event);
+        if (touchEvent->pointCount()) {
+            emit released(mapFromGlobal(touchEvent->point(0).globalPosition()), Qt::NoButton);
+        }
+    }
+        break;*/
     default:
         break;
     }

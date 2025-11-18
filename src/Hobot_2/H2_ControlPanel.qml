@@ -25,7 +25,8 @@ Item {
             Layout.alignment: Qt.AlignHCenter
             spacing: 40
             Joystick {
-                leftText: "🡰"; rightText: "🡲"; topText: "🡱"; bottomText: "🡳"
+                //leftText: "🡰"; rightText: "🡲"; topText: "🡱"; bottomText: "🡳"
+                leftText: "◄"; rightText: "►"; topText: "▲"; bottomText: "▼"
                 onLeftPressed: App.device.setJoint(4, App.device.joints[3].min)
                 onRightPressed: App.device.setJoint(4, App.device.joints[3].max)
                 onTopPressed: App.device.setJoint(3, App.device.joints[2].max)
