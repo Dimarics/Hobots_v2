@@ -4,6 +4,7 @@ AppBackend::AppBackend() : m_availableDevices {
                                "Хобот 1 М1",
                                "Хобот 2",
                                "Хобот Д",
+                               "Хобот L",
                                "Хобот L2",
                                "Хобот L3"
                                },

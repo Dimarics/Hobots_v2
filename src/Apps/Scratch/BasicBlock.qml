@@ -11,11 +11,15 @@ AbstractBlock {
     property string type
     property ShapePath shapePath
     property Socket previous
-    property Item canvas
+    //property alias dragTarget: dragHandler.target
+    //property Item canvas
     //property Component prototype
     property list<Socket> sockets
     property QtObject shadowObject: null
-    Component.onCompleted: containmentMask = fill
+    Component.onCompleted: {
+        //Qt.callLater(()=>console.log(root.canvas))
+        containmentMask = fill
+    }
     Shape {
         id: fill
         //visible: false
@@ -40,7 +44,7 @@ AbstractBlock {
             Component.onCompleted: pathElements = shapePath.pathElements
         }
     }
-    MouseArea {
+    /*MouseArea {
         id: mouseArea
         anchors.fill: parent
         cursorShape: root.cursorShape
@@ -51,10 +55,10 @@ AbstractBlock {
         id: dragHandler
         property bool pressed: false
         enabled: false //------------------------
-        grabPermissions: PointerHandler.TakeOverForbidden
+        //grabPermissions: PointerHandler.TakeOverForbidden
         //Component.onCompleted: console.log(acceptedButtons === Qt.LeftButton)
         onGrabChanged: function(transition, point) {
-            console.log("transition:", transition)
+            //console.log("transition:", transition)
             switch (transition) {
             case PointerDevice.GrabPassive:
                 pressed = true
@@ -84,7 +88,7 @@ AbstractBlock {
             default: enabled = false; break //------------------------
             }
         }
-    }
+    }*/
     Component {
         id: destroyAnimation
         NumberAnimation {
@@ -120,12 +124,12 @@ AbstractBlock {
             x = pos.x; y = pos.y
         }
     }
-    function clone(parent: Item): BasicBlock {
+    function clone(parent: Item): Item {
         //var component = prototype ?? Qt.createComponent(objectName + ".qml")
         //var newBlock = Qt.createComponent("blocks/" + objectName + ".qml").createObject(parent ?? root.parent)
         var newBlock = Qt.createComponent("Blocks/" + objectName + ".qml").createObject(parent ?? root.parent)
         newBlock.canvas = canvas
-        copyData(newBlock)
+        //copyData(newBlock)
         return newBlock
     }
     /*function copy(parent: Item): BasicBlock {
@@ -153,7 +157,7 @@ AbstractBlock {
         //if (root.run !== undefined) newBlock.run = root.run
         return newBlock
     }*/
-    function copyData(target) {
+    function copyData(target: Item) {
         /*for (let i = 0; i < content.length; ++i) {
             if (content[i] instanceof ValueInput) {
                 target.content[i].text = content[i].text
@@ -163,11 +167,14 @@ AbstractBlock {
         }*/
         target.setData(getData())
     }
-    function dragClone(parent: Item): BasicBlock {
-        var newBlock = clone(parent)
+    function dragClone(parent: Item): Item {
+        /*var newBlock = clone(parent)
         dragHandler.target = newBlock
         newBlock.dragStart(newBlock)
         newBlock.cursorShape = Qt.ClosedHandCursor
+        return newBlock*/
+        var newBlock = clone(parent)
+        dragTarget = newBlock
         return newBlock
     }
     function connectTo(socket: Socket) {

@@ -1,10 +1,10 @@
 #include(QtExtras.pri)
 include(src/src.pri)
 
-QT += quick \
+QT += quick
 
 !wasm {
-    QT += serialport serialbus
+    QT += serialport serialbus bluetooth
 }
 
 CONFIG += c++17
@@ -49,6 +49,8 @@ android {
     contains(ANDROID_TARGET_ARCH, arm64-v8a) {
         ANDROID_PACKAGE_SOURCE_DIR = \
             $$PWD/android
+
+        ANDROID_EXTRA_LIBS += $$PWD/build/Hobot_L_T1/android-arm64-v8a/libHobot_L_T1.so
     }
 }
 

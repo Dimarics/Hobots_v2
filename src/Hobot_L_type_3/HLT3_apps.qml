@@ -28,7 +28,6 @@ Item {
         Scratch {
             fqbn: "STMicroelectronics:stm32:GenF4"
             boardOptions: "pnum=GENERIC_F413ZGTX,xserial=generic,usb=CDCgen,xusb=FS,opt=osstd,dbg=none,rtlib=nano,upload_method=hidMethod"
-            programmingMode: true
             movement: [
                 SetJoint { list: ['A', 'B', 'C', 'D', 'E', 'F'] },
                 RotateMotor { list: ['A', 'B', 'C', 'D', 'E', 'F'] }

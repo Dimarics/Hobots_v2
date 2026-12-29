@@ -51,30 +51,6 @@ T.ComboBox {
         }
         //highlighted: root.highlightedIndex === index
     }
-    /*delegate: Q.Item {
-        id: delegate
-        required property var model
-        required property int index
-        width: popup.width//Q.ListView.view.width //height: root.height
-        height: 30
-        Q.Rectangle {
-            id: delegateBackground
-            color: "transparent"
-            anchors.fill: delegate
-        }
-        Q.Text {
-            text: delegate.model[root.textRole]
-            color: "white"
-            font: root.font
-            anchors.fill: delegate
-        }
-        Q.MouseArea {
-            anchors.fill: delegate
-            hoverEnabled: true
-            onEntered: delegateBackground.color = block.borderColor
-            onExited: delegateBackground.color = "transparent"
-        }
-    }*/
     popup: T.Popup {
         id: popup
         //x: (root.width * block.canvas.scale - width) / block.canvas.scale / 2

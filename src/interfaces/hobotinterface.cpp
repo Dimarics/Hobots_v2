@@ -2,6 +2,21 @@
 
 HobotInterface::HobotInterface() : m_state(Unconnected) {}
 
+void HobotInterface::setDeviceName(const QString &deviceName) {
+    if (deviceName == m_deviceName) return;
+    m_deviceName = deviceName;
+    emit deviceNameChanged();
+}
+
+void HobotInterface::setAvailableNames(const QStringList availableNames) {
+    if (availableNames == m_availableNames) return;
+    m_availableNames = availableNames;
+    emit availableNamesChanged();
+}
+
+void HobotInterface::connectDevice() {}
+void HobotInterface::disconnectDevice() {}
+
 void HobotInterface::setState(State state)
 {
     if (state == m_state) return;
@@ -15,6 +30,9 @@ void HobotInterface::moveToZ(qreal) {}
 void HobotInterface::moveToXY(qreal, qreal) {}
 void HobotInterface::moveToXYZ(qreal, qreal, qreal) {}
 void HobotInterface::rotateJoint(quint8, bool) {}
+void HobotInterface::stopJoint(quint8){}
+void HobotInterface::rotateMotor(quint8, bool, float) {}
+void HobotInterface::stopMotor(quint8){}
 void HobotInterface::setJoint(quint8, float) {}
 void HobotInterface::stay() {}
 void HobotInterface::stay(quint8) {}

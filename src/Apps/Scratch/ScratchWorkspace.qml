@@ -75,142 +75,112 @@ Item {
             }
         }
     }
-    DropArea {
+    Item {
         id: dragHandler
         property Socket socket
-        property StackBlock stackBlock
         property StackBlock placeItem
-        //property list<AbstractBlock> blocks
+        property StackBlock stackBlock
         anchors.fill: parent
-        //onEntered: (drag) => blockDragStart(drag.source)
-        onPositionChanged: (drag) => blockDragMove(drag.source)
-        onExited: {
-            if (placeItem) placeItem.remove()
-            if (socket) socket = null
-        }
-        onDropped: (drop) => blockDropped(drag.source)
-        /*function adjustZ() {
-            let level = 0
-            let step = 1 / (blocks.length + 1)
-            let layersList = []
-            function organizeLayer(block) {
-                level += step
-                block.z = level
-                for (let socket of block.sockets) if (socket.next) organizeLayer(socket.next)
-            }
-            for (let block of blocks)
-                if (!block.previous)
-                    layersList.push(block)
-            layersList.sort((a, b) => a.z - b.z);
-            for (let layer of layersList)
-                organizeLayer(layer)
-        }*/
         function createNewBlock(block) {
-            let newBlock = block.dragClone(overlay)
+            var newBlock = Qt.createComponent("Blocks/" + block.objectName + ".qml").createObject(overlay)
+            block.copyData(newBlock)
+            block.dragTarget = newBlock
+            newBlock.canvas = canvas
             newBlock.dragStart.connect(blockDragStart)
+            newBlock.dragMove.connect(blockDragMove)
+            newBlock.dropped.connect(blockDropped)
             newBlock.clicked.connect(toFrontPlane)
-            blockDragStart(newBlock)
+            //blockDragStart(newBlock)
         }
         function blockDragStart(block) {
+            block.disconnect()
             block.parent = overlay
         }
-        function blockDragMove(block) {
-            let newSocket = bestMatch(block)
-            if (newSocket) {
-                if (newSocket !== socket) {
-                    if (socket) socket.setGlow(false)
-                    socket = newSocket
-                    toFrontPlane(socket.block)
-                    if (socket.type === "stack") {
-                        removePlaceItem()
-                        placeItem = block.clone(canvas)
-                        placeItem.z = -2
-                        placeItem.state = "spot"
-                        placeItem.connectTo(socket)
-                    } else if (socket.type === "value" || socket.type === "bool") {
-                        socket.setGlow(true)
-                    }
-                }
+        function blockDragMove(block, pos) {
+            let inBlockPanel = pointContains(blocksPanel, pos)
+            //console.log(inBlockPanel)
+            if (inBlockPanel) {
+                trashOverlay.opacity = 1
+                //drag.source.cursorShape = Qt.ForbiddenCursor
             } else {
-                //--------------------------------------------
-                if (socket) {
-                    socket.setGlow(false)
-                    socket = null
-                }
-                if (block.type === "stack") {
-                    let newStackBlock
-                    let bottomBlock = block.lastInStack()
-                    let distance = Infinity
-                    for (let plugBlock of canvas.children) {
-                        if (plugBlock.type !== "stack") continue
-                        if (plugBlock === placeItem) plugBlock = placeItem.next
-                        let dis = bottomBlock.bottomSocket.distance(plugBlock)
-                        if (dis < 48 && dis < distance) {
-                            distance = dis
-                            newStackBlock = plugBlock
+                trashOverlay.opacity = 0
+                //drag.source.cursorShape = Qt.ClosedHandCursor
+            }
+            if (!inBlockPanel && pointContains(dragHandler, pos)) {
+                let newSocket = bestMatch(block)
+                if (newSocket) {
+                    if (newSocket !== socket) {
+                        if (socket) socket.setGlow(false)
+                        socket = newSocket
+                        toFrontPlane(socket.block)
+                        if (socket.type === "stack") {
+                            removePlaceItem()
+                            placeItem = block.clone(canvas)
+                            placeItem.z = -2
+                            placeItem.state = "spot"
+                            placeItem.connectTo(socket)
+                        } else if (socket.type === "value" || socket.type === "bool") {
+                            socket.setGlow(true)
                         }
                     }
-                    /*let block_1 = block.lastInStack()
-                    function check(block) {
-                        for (let socket of block.sockets) {
-                            if (socket.type !== "stack") continue
-                            if (socket.next) {
-                                check(socket.next)
-                            }
-                            if (block_2.previous && block_2.previous.block !== placeItem) continue
-                            if (block === placeItem) continue;
-                            let dis = socket.distance(plugBlock)
+                } else {
+                    //--------------------------------------------
+                    if (socket) {
+                        socket.setGlow(false)
+                        socket = null
+                    }
+                    if (block.type === "stack") {
+                        let newStackBlock
+                        let bottomBlock = block.lastInStack()
+                        let distance = Infinity
+                        for (let plugBlock of canvas.children) {
+                            if (plugBlock.type !== "stack") continue
+                            if (plugBlock === placeItem) plugBlock = placeItem.next
+                            let dis = bottomBlock.bottomSocket.distance(plugBlock)
                             if (dis < 48 && dis < distance) {
                                 distance = dis
-                                newSocket = socket
+                                newStackBlock = plugBlock
                             }
                         }
-                    }
-                    for (let block of canvas.children) check(block)*/
-                    /*for (let block_2 of blocks) {
-                        if (block_2.previous && block_2.previous.block !== placeItem) continue
-                        let dis = block_1.bottomSocket.distance(block_2)
-                        if (dis < 48 && dis < distance) {
-                            distance = dis
-                            newStackBlock = block_2
-                        }
-                    }*/
-                    if (newStackBlock) {
-                        if (newStackBlock === stackBlock ||
-                                (newStackBlock.previous && newStackBlock.previous.block === placeItem))
+                        if (newStackBlock) {
+                            if (newStackBlock === stackBlock ||
+                                    (newStackBlock.previous && newStackBlock.previous.block === placeItem))
+                                return
+                            removePlaceItem()
+                            stackBlock = newStackBlock
+                            toFrontPlane(newStackBlock)
+                            placeItem = block.clone(canvas)
+                            placeItem.state = "spot"
+                            placeItem.x = newStackBlock.x
+                            placeItem.y = newStackBlock.y - placeItem.bottomSocket.bindY
+                            //placeItem.z = newStackBlock.z
+                            newStackBlock.connectTo(placeItem.bottomSocket)
                             return
-                        removePlaceItem()
-                        stackBlock = newStackBlock
-                        toFrontPlane(newStackBlock)
-                        placeItem = block.clone(canvas)
-                        placeItem.state = "spot"
-                        placeItem.x = newStackBlock.x
-                        placeItem.y = newStackBlock.y - placeItem.bottomSocket.bindY
-                        //placeItem.z = newStackBlock.z
-                        newStackBlock.connectTo(placeItem.bottomSocket)
-                        return
+                        }
                     }
+                    //--------------------------------------------
+                    removePlaceItem()
+                    stackBlock = null
                 }
-                //--------------------------------------------
-                removePlaceItem()
-                stackBlock = null
             }
         }
-        function blockDropped(block) {
-            //addBlockToList(block)
-            block.parent = canvas
-            if (placeItem) {
-                socket = null
-                stackBlock = null
-                placeItem.replace(block)
-            } else if (socket) {
-                if (socket.type === "value" || socket.type === "bool") {
-                    block.connectTo(socket)
+        function blockDropped(block, pos) {
+            if (pointContains(blocksPanel, pos)) {
+                trashOverlay.opacity = 0
+                block.destruct()
+            } else {
+                block.parent = canvas
+                if (placeItem) {
+                    socket = null
+                    stackBlock = null
+                    placeItem.replace(block)
+                } else if (socket) {
+                    if (socket.type === "value" || socket.type === "bool") {
+                        block.connectTo(socket)
+                    }
                 }
+                workspace.adjustWidth(); workspace.adjustHeight()
             }
-            //block.setShadowEnabled(false)
-            //adjustZ()
-            adjustWidth(); adjustHeight()
         }
         function bestMatch(plugBlock) {
             let distance = Infinity
@@ -238,7 +208,7 @@ Item {
         function toFrontPlane(block) {
             block = block.rootBlock()
             var temp = block.parent
-            block.parent = parent.parent//window.contentItem //null
+            block.parent = parent.parent
             block.parent = temp
         }
         function removePlaceItem() {
@@ -251,21 +221,17 @@ Item {
                 placeItem.remove()
             }
         }
+        function pointContains(item: Item, pos: point): bool {
+            var leftTop = item.mapToGlobal(0, 0)
+            var bottomRight = item.mapToGlobal(item.width, item.height)
+            return pos.x > leftTop.x && pos.x < bottomRight.x && pos.y > leftTop.y && pos.y < bottomRight.y
+        }
     }
     C.ScrollArea {
         id: flickable
         contentWidth: canvas.width * canvas.scale; contentHeight: canvas.height * canvas.scale
         anchors.fill: parent
         horizontalScrollBar.leftPadding: blocksPanel.width + 2
-        /*maximumFlickVelocity: 0
-        boundsMovement: Flickable.StopAtBounds
-        boundsBehavior: Flickable.DragAndOvershootBounds
-        ScrollBar.vertical: ScratchScrollBar {
-            bottomPadding: width
-        }
-        ScrollBar.horizontal: ScratchScrollBar {
-            rightPadding: height
-        }*/
         Image {
             id: background_image
             property real side: 24 * canvas.scale
@@ -290,8 +256,8 @@ Item {
             //width: 2000; height: 2000
             transformOrigin: Item.TopLeft
         }
-        onWidthChanged: adjustWidth()
-        onHeightChanged: adjustHeight()
+        onWidthChanged: workspace.adjustWidth()
+        onHeightChanged: workspace.adjustHeight()
     }
     BlocksPanel {
         id: blocksPanel
@@ -301,6 +267,23 @@ Item {
                 if (child instanceof AbstractBlock)
                     child.dragStart.connect(dragHandler.createNewBlock)
         }*/
+    }
+    Rectangle {
+        id: trashOverlay
+        color: "#33000000"
+        opacity: 0
+        anchors.fill: blocksPanel
+        Behavior on opacity { OpacityAnimator { duration: 300 } }
+        Image {
+            width: 64; height: 64
+            source: "qrc:/images/trash_opened.svg"
+            sourceSize: Qt.size(width, height)
+            fillMode: Image.PreserveAspectFit
+            mipmap: true
+            verticalAlignment: Qt.AlignVCenter
+            horizontalAlignment: Qt.AlignHCenter
+            anchors.centerIn: parent
+        }
     }
     MultiEffect {
         source: overlay
@@ -480,8 +463,12 @@ Item {
             function createBlock(blockJSON) {
                 let block = Qt.createComponent("Blocks/" + blockJSON.name + ".qml").createObject(canvas, {"canvas": canvas})
                 if (blockJSON.data) block.setData(blockJSON.data)
+                // connect ------
                 block.dragStart.connect(dragHandler.blockDragStart)
+                block.dragMove.connect(dragHandler.blockDragMove)
+                block.dropped.connect(dragHandler.blockDropped)
                 block.clicked.connect(dragHandler.toFrontPlane)
+                //---------------
                 for (let plug of blockJSON.plugs) {
                     createBlock(plug).connectTo(block.sockets[plug.index])
                 }

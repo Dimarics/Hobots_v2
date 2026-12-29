@@ -6,11 +6,12 @@ import Components as C
 
 C.AppWidget {
     id: scratch
+    enum Modes { Debug = 1, Firmware = 2 }
     property alias movement: workspace.movement
     property alias controls: workspace.controls
     property alias sensors: workspace.sensors
-    property bool debugMode: true
-    property bool programmingMode: false
+    property int mode
+    property int availableModes
     property string fqbn
     property string boardOptions
     property BasicBlock currentBlock: null
@@ -26,7 +27,7 @@ C.AppWidget {
     function save(path: string) { workspace.save(path) }
     function saveData(): string { return workspace.saveData() }
     toolBar: C.ToolBar {
-        processRun: debugMode
+        processRun: mode === Scratch.Debug
         onClear: { workspace.clear(); stop() }
         onStart: {
             topLevelBlocks = workspace.topLevelBlocks()
@@ -56,7 +57,8 @@ C.AppWidget {
             icon.width: 32; icon.height: 32
             icon.color: pressed ? C.Style.buttonPressedTextColor : hovered || firmwareLoader.state !== FirmwareLoader.Inactive ?
                                       C.Style.buttonHoveredTextColor : C.Style.buttonTextColor
-            visible: programmingMode
+            visible: mode === Scratch.Firmware
+            //visible: Qt.platform.os !== "android" && Qt.platform.os !== "wasm"
             onClicked: {
                 var topLevelBlocks = workspace.topLevelBlocks()
                 if (!topLevelBlocks.length) return
@@ -73,17 +75,40 @@ C.AppWidget {
                 }
                 code = setupCode() + "void setup() {\n" + formatCode(code) + "}\nvoid loop() {}"
                 console.log(code)
-                //firmwareLoader.loadFirmware(code, portBox.currentText, fqbn, boardOptions)
             }
         }
         Item { Layout.fillWidth: true }
+        C.Text {
+            text: "режим:"
+        }
+        C.ComboBox {
+            model: {
+                var list = []
+                if (availableModes & Scratch.Debug) list.push("отладка")
+                if (availableModes & Scratch.Firmware) list.push("прошивка")
+                return list
+            }
+            Layout.preferredWidth: 140
+            onCurrentTextChanged: {
+                switch (currentText) {
+                case "отладка": mode = Scratch.Debug; break
+                case "прошивка": mode = Scratch.Firmware; break
+                }
+            }
+        }
+        C.Text {
+            visible: mode === Scratch.Firmware
+            //visible: Qt.platform.os !== "android" && Qt.platform.os !== "wasm"
+            text: "порт загрузки:"
+        }
         C.ComboBox {
             id: portBox
-            visible: programmingMode
+            visible: mode === Scratch.Firmware
+            //visible: Qt.platform.os !== "android" && Qt.platform.os !== "wasm"
             model: App.availablePorts
             Layout.preferredWidth: 140
         }
-        Item { visible: programmingMode; Layout.fillWidth: true }
+        Item { Layout.fillWidth: true }
     }
     C.JsonSettings {
         categories: [App.deviceName, "Scratch"]

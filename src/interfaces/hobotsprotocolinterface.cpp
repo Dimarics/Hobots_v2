@@ -3,12 +3,11 @@
 
 HobotsProtocolInterface::HobotsProtocolInterface()
 {
-
 }
 
-void HobotsProtocolInterface::messageHandler(const QByteArray &data)
+void HobotsProtocolInterface::messageHandler(quint8 function_code, const QByteArray &data)
 {
-    switch(data.at(0)) {
+    switch(function_code) {
     case MessageAccepted:
         //emit messageAccepted();
         break;
@@ -16,7 +15,8 @@ void HobotsProtocolInterface::messageHandler(const QByteArray &data)
         if (data == AppBackend::instance()->deviceName()) {
             setState(Online);
         } else {
-            setState(Unconnected);
+            disconnectDevice();
+            //setState(Unconnected);
         }
         break;
     case JointsValues: {
@@ -38,13 +38,31 @@ void HobotsProtocolInterface::setJoint(quint8 id, float value)
     QByteArray data;
     data.append(id);
     data.append(reinterpret_cast<char*>(&value), sizeof(value));
-    send(SetJoint, data);
+    createPacket(SetJoint, data);
 }
 
-void HobotsProtocolInterface::send(quint8, const QByteArray&) {}
+void HobotsProtocolInterface::rotateMotor(quint8 id, bool dir, float speed)
+{
+    QByteArray data;
+    data.append(id);
+    data.append(dir);
+    data.append(reinterpret_cast<char*>(&speed), sizeof(float));
+    createPacket(RotateMotor, data);
+}
 
-void HobotsProtocolInterface::stay() { send(Stay); }
+void HobotsProtocolInterface::stopMotor(quint8 id) { createPacket(StopMotor, QByteArray(1, id)); }
 
-void HobotsProtocolInterface::stop() { send(Stop); }
+void HobotsProtocolInterface::createPacket(quint8 function_code, const QByteArray &data) {
+    QByteArray header;
+    header.append(function_code);
+    header.append(data.size());
+    send(header + data);
+}
 
-void HobotsProtocolInterface::goHome() { send(GoHome); }
+void HobotsProtocolInterface::send(const QByteArray&) {}
+
+void HobotsProtocolInterface::stay() { createPacket(Stay); }
+
+void HobotsProtocolInterface::stop() { createPacket(Stop); }
+
+void HobotsProtocolInterface::goHome() { createPacket(GoHome); }

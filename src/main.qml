@@ -10,6 +10,7 @@ C.CustomWindow {
     id: window
     width: 900
     height: 480
+    //flags: Qt.MaximizeUsingFullscreenGeometryHint
     //visibility: Window.Windowed
     visibility: Qt.platform.os === "android" ? Window.FullScreen : Window.Maximized
     C.JsonSettings {
@@ -41,13 +42,38 @@ C.CustomWindow {
                 id: connectionButton
                 borderRadius: height / 2
                 Layout.leftMargin: toolBarLayout.spacing
-                checkable: true
+                //checkable: true
                 icon.width: 37; icon.height: 37
-                icon.source: checked ? "qrc:/images/plug_connected.svg" : "qrc:/images/plug_unconnected.svg"
+                //icon.source: checked ? "qrc:/images/plug_connected.svg" : "qrc:/images/plug_unconnected.svg"
+                icon.source: {
+                    var unconnected = "qrc:/images/plug_unconnected.svg"
+                    if (!App.device || !App.device.protocol)
+                        return unconnected
+                    switch (App.device.protocol.state) {
+                    case HobotInterface.Unconnected:
+                        return unconnected
+                    case HobotInterface.Connected:
+                    case HobotInterface.Online:
+                        return "qrc:/images/plug_connected.svg"
+                    default:
+                        return unconnected
+                    }
+                }
+            }
+            C.Button {
+                id: bluetoothSearchButton
+                visible: protocolBox.currentText === "Bluetooth"
+                borderRadius: height / 2
+                toolTip: "Поиск устройств"
+                icon.width: 40; icon.height: 40
+                icon.source: "qrc:/images/radar-scan.svg"
+                onClicked: {
+                    connectionParameterBox.model = []
+                    App.device.protocol.startSearch()
+                }
             }
             C.ComboBox {
-                id: portBox
-                model: App.availablePorts
+                id: connectionParameterBox
                 Layout.preferredWidth: 140
             }
             C.ComboBox {
@@ -55,7 +81,16 @@ C.CustomWindow {
                 //visible: model.length > 1
                 model: App.device ? App.device.availableProtocols : null
                 Layout.preferredWidth: 140
-                //onCurrentTextChanged: setDevice(currentText)
+                onCurrentTextChanged: {
+                    switch(currentText) {
+                    case "COM-порт":
+                        connectionParameterBox.model = Qt.binding(()=>App.availablePorts)
+                        break
+                    case "Bluetooth":
+                        connectionParameterBox.model = []
+                        break
+                    }
+                }
             }
             C.ComboBox {
                 id: deviceBox
@@ -226,30 +261,54 @@ C.CustomWindow {
     }
     Connections {
         target: connectionButton
-        function onToggled() {
+        /*function onToggled() {
             if (connectionButton.checked) {
                 if (App.device && App.device.protocol) {
                     if ('portName' in App.device.protocol)
-                        App.device.protocol.portName = portBox.currentText
+                        App.device.protocol.portName = connectionParameterBox.currentText
+                    if (protocolBox.currentText === "Bluetooth") {
+                        App.device.protocol.changeDevice(connectionParameterBox.currentIndex)
+                    }
                     App.device.protocol.connectDevice()
                 }
             } else {
-                connectionButton.checked = false
+                //connectionButton.checked = false
                 if (App.device) App.device.protocol.disconnectDevice()
+            }
+        }*/
+        function onClicked() {
+            if (!App.device || !App.device.protocol) return
+            switch (App.device.protocol.state) {
+            case HobotInterface.Unconnected:
+                if (protocolBox.currentText === "COM-порт")
+                    App.device.protocol.portName = connectionParameterBox.currentText
+                if (protocolBox.currentText === "Bluetooth") {
+                    App.device.protocol.changeDevice(connectionParameterBox.currentIndex)
+                }
+                App.device.protocol.connectDevice()
+                break
+            case HobotInterface.Connected:
+            case HobotInterface.Online:
+                if (App.device) App.device.protocol.disconnectDevice()
+                break
+            default:
+                console.log("подвешенное состояние")
+                break
             }
         }
     }
     Connections {
         target: App.device ? App.device.protocol : null
-        function onStateChanged(state) {
+        ignoreUnknownSignals: true
+        /*function onStateChanged(state) {
             if (state === HobotInterface.Unconnected) connectionButton.checked = false
         }
-    }
-    Connections {
-        target: App.device ? App.device.protocol : null
         function onErrorOccurred(error) {
             if (error === HobotInterface.ConnectionError)
                 connectionButton.checked = false
+        }*/
+        function onDeviceDiscovered(name: string, address: string) {
+            connectionParameterBox.model.push(name)
         }
     }
     function setDevice(deviceName) {
@@ -272,6 +331,12 @@ C.CustomWindow {
             deviceUrl = "Hobot_D/HD_Device.qml"
             controlPanelUrl = "Hobot_D/HD_ControlPanel.qml"
             break
+        case "Хобот L":
+            lib = "Hobot_L_T1"
+            appsUrl = "qrc:/Hobot_L_T1/HLT1_Apps.qml"
+            deviceUrl = "qrc:/Hobot_L_T1/HLT1_Device.qml"
+            controlPanelUrl = "qrc:/Hobot_L_T1/HLT1_ControlPanel.qml"
+            break
         case "Хобот L2":
             deviceName = "Хобот L3"
             //appsUrl = "Hobot_L_type_2/HLT2_apps.qml"
@@ -287,7 +352,11 @@ C.CustomWindow {
             controlPanel.setModel(null)
             return
         }
-        if (App.loadModel(lib)) { console.log("load") }
+        if (Qt.platform.os !== "android") {
+            if (App.loadModel(lib)) {
+                console.log("model loaded")
+            }
+        }
         apps.setModel(appsUrl)
         controlPanel.setModel(controlPanelUrl)
         App.deviceName = deviceName

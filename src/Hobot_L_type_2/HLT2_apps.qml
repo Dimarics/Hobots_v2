@@ -25,7 +25,6 @@ Item {
     Component {
         id: scratch
         Scratch {
-            programmingMode: true
             controls: [
                 PinMode {},
                 DigitalWrite {},

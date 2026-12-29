@@ -8,6 +8,7 @@
 class SerialPortInterface : public HobotInterface
 {
     Q_OBJECT
+    QML_ELEMENT
     Q_PROPERTY(QString portName READ portName WRITE setPortName NOTIFY portNameChanged)
 public:
     SerialPortInterface();

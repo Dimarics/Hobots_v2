@@ -1,5 +1,4 @@
 #include "hobotprotocolinterface.h"
-#include "appbackend.h"
 #include <QTcpSocket>
 
 HobotProtocolInterface::HobotProtocolInterface() :
@@ -266,7 +265,7 @@ void HobotProtocolInterface::messageHandler(quint8 function_code, const QByteArr
         //emit messageAccepted();
         break;
     case ModelName:
-        if (data == AppBackend::instance()->deviceName()) {
+        if (data == deviceName()) {
             setState(Online);
         } else {
             disconnectDevice();

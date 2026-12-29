@@ -1,6 +1,7 @@
 INCLUDEPATH += $$PWD
 
 HEADERS += \
+    $$PWD/bluetoothserialinterface.h \
     $$PWD/hobotinterface.h \
     $$PWD/hobotprotocolinterface.h \
     $$PWD/hobotsprotocolinterface.h \
@@ -10,6 +11,7 @@ HEADERS += \
     $$PWD/serialportinterface.h
 
 SOURCES += \
+    $$PWD/bluetoothserialinterface.cpp \
     $$PWD/hobotinterface.cpp \
     $$PWD/hobotprotocolinterface.cpp \
     $$PWD/hobotsprotocolinterface.cpp \

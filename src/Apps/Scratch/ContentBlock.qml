@@ -6,12 +6,12 @@ import ".."
 StackBlock {
     id: root
     readonly property real contentHeight: stackHeight(contentSocket)
-    readonly property Socket contentSocket: contentSocket
+    readonly property Socket contentSocket: _contentSocket
     property bool finished
     implicitHeight: headerHeight + contentHeight + 32
     borderColor: "#CF8B17"
     fillColor: "#FFAA19"
-    data: Socket { id: contentSocket; x: 40; y: headerHeight; block: root }
+    data: Socket { id: _contentSocket; x: 40; y: headerHeight; block: root }
     shapePath: ShapePath {
         //strokeWidth: 0;
         startX: 0; startY: 4

@@ -179,7 +179,6 @@ Item {
             anchors.fill: parent
             Behavior on opacity { OpacityAnimator { duration: 300 } }
             Image {
-                id: logo
                 width: 64; height: 64
                 source: "qrc:/images/trash_opened.svg"
                 sourceSize: Qt.size(width, height)
@@ -207,8 +206,12 @@ Item {
         function connectChildren(object) {
             for (let child of object.children) {
                 if (child instanceof BasicBlock) {
-                    child.dragStart.connect(dragHandler.createNewBlock)
+                    child.clonable = true
                     child.canvas = canvas
+                    child.overlay = overlay
+                    child.dragStart.connect(dragHandler.createNewBlock)
+                    child.dragMove.connect(dragHandler.blockDragMove)
+                    child.dropped.connect(dragHandler.blockDropped)
                 }
                 if (child instanceof StackBlock)
                     child.Layout.bottomMargin = 8

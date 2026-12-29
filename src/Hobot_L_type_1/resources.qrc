@@ -1,0 +1,7 @@
+<RCC>
+    <qresource prefix="/Hobot_L_T1">
+        <file>HLT1_Apps.qml</file>
+        <file>HLT1_ControlPanel.qml</file>
+        <file>HLT1_Device.qml</file>
+    </qresource>
+</RCC>

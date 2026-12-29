@@ -34,6 +34,7 @@
         <file>mac_icon.icns</file>
         <file>fonts/NotoSans-Regular.ttf</file>
         <file>images/mode_3d.svg</file>
+        <file>images/radar-scan.svg</file>
     </qresource>
     <qresource prefix="/../QtExtras/qml"/>
 </RCC>

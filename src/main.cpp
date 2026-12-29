@@ -29,11 +29,16 @@ int main(int argc, char *argv[])
     { if (!obj && url == objUrl) QCoreApplication::exit(-1); }, Qt::QueuedConnection);*/
     engine.load("qrc:/src/main.qml");
     //qDebug() << qgetenv("QT_SCALE_FACTOR");
+    /*QDir dir(":/");
+    for (QString &name : dir.entryList()) {
+        qDebug() << "name:" << name;
+    }*/
 
     int exit_code = app.exec();
 
     //QProcess restart;
     //restart.startDetached(app.arguments()[0], app.arguments());
+
 
     return exit_code;
 }

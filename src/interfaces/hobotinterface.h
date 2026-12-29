@@ -1,6 +1,7 @@
 #ifndef HOBOTINTERFACE_H
 #define HOBOTINTERFACE_H
 
+#include "appbackend.h"
 #include <QtQmlIntegration>
 
 class HobotInterface : public QObject
@@ -8,7 +9,11 @@ class HobotInterface : public QObject
     Q_OBJECT
     QML_ELEMENT
     Q_PROPERTY(State state READ state NOTIFY stateChanged)
+    Q_PROPERTY(QString deviceName READ deviceName WRITE setDeviceName NOTIFY deviceNameChanged)
+    Q_PROPERTY(QStringList availableNames READ availableNames WRITE setAvailableNames NOTIFY availableNamesChanged)
 public:
+    //deviceName - для ответа на запрос
+    //availableNames - для подключения
     enum State: uint8_t {
         Unconnected,
         Connecting,
@@ -25,12 +30,21 @@ public:
     Q_ENUM(Error)
     HobotInterface();
     inline State state() const { return m_state; }
+    inline QString deviceName() const { return m_deviceName.isEmpty() ? AppBackend::instance()->deviceName() : m_deviceName; }
+    inline QStringList availableNames() const { return m_availableNames; }
+    void setDeviceName(const QString &deviceName);
+    void setAvailableNames(const QStringList availableNames);
+    Q_INVOKABLE virtual void connectDevice();
+    Q_INVOKABLE virtual void disconnectDevice();
     Q_INVOKABLE virtual void moveToX(qreal value);
     Q_INVOKABLE virtual void moveToY(qreal value);
     Q_INVOKABLE virtual void moveToZ(qreal value);
     Q_INVOKABLE virtual void moveToXY(qreal x, qreal y);
     Q_INVOKABLE virtual void moveToXYZ(qreal x, qreal y, qreal z);
     Q_INVOKABLE virtual void rotateJoint(quint8 id, bool inversed = true);
+    Q_INVOKABLE virtual void stopJoint(quint8 id);
+    Q_INVOKABLE virtual void rotateMotor(quint8 id, bool dir, float speed);
+    Q_INVOKABLE virtual void stopMotor(quint8 id);
     Q_INVOKABLE virtual void setJoint(quint8 id, float value);
     Q_INVOKABLE virtual void stay();
     Q_INVOKABLE virtual void stay(quint8 id);
@@ -50,9 +64,13 @@ protected:
 
 private:
     State m_state;
+    QString m_deviceName;
+    QStringList m_availableNames;
 
 signals:
     void stateChanged(State state);
+    void deviceNameChanged();
+    void availableNamesChanged();
     void errorOccurred(Error error);
     //void connected();
     //void disconnected();

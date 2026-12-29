@@ -29,6 +29,8 @@ QtObject {
         if (angle > joints[id - 1].max) angle = joints[id - 1].max
         protocol.setJoint(id, angle)
     }
+    function rotateMotor(id, dir, speed) { protocol.rotateMotor(id, dir, speed) }
+    function stopMotor(id: int) { protocol.stopMotor(id) }
     function setSpeed(value: real) { speed = value; protocol.setSpeed(value) }
     function setAccel(value: real) { accel = value; protocol.setAccel(value) }
     function setGrubValue(value: real) { grub = value; protocol.setGrubValue(value) }
